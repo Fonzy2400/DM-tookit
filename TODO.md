@@ -9,13 +9,19 @@ Last updated: 2026-12-04. Planned features are unchecked. See DEVELOPMENT.md for
 - [x] Public custom-name initiative submissions and real-time sorted list (present in available source).
 - [ ] Complete multiplayer and mobile regression testing, including private enemy identities and DM permissions.
 
-## Next: navigation and saving throws
+- [x] DM manual initiative ordering (reported working).
+- [x] Player HP and encounter ownership implemented; live testing pending.
+- [x] Canonical firestore.rules.txt committed; DM reported publishing rules.
+- [x] Dedicated display.html and DM-only launch button committed; live testing pending.
+- [ ] Test HP permissions, persistence, clearing, TV synchronization and fullscreen.
+
+## Next: saving throws
 
 - [ ] Repair homepage Combat link and verify navigation in both directions.
 - [ ] Add DM saving throw requests with save type and DC.
 - [ ] Allow players to submit their physical dice roll totals from their phones.
 - [ ] Show submitted and pending rolls, success/failure and totals on the appropriate tracker views.
-- [ ] Confirm targeting, submission/editing permissions, result visibility and clearing behavior before implementation.
+- [x] Agree on targeting, resubmissions until locked, DM outcome overrides, private DC, public results and clearing behavior.
 
 ## Character infrastructure and initiative integration
 
@@ -46,7 +52,7 @@ Last updated: 2026-12-04. Planned features are unchecked. See DEVELOPMENT.md for
 
 ## Shared TV display
 
-- [ ] Create a public display suitable for a computer broadcasting to the TV, separate from private DM controls.
+- [x] Create a public display suitable for a computer broadcasting to the TV, separate from private DM controls (committed; live testing pending).
 - [ ] Show initiative, current turn, round, shared saving throw tracker and player health without revealing private DM information.
 - [ ] Synchronize the public display, DM phone and individual player phones in real time.
 
