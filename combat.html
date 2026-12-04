@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combat | Theros Campaign</title>
+<style>
+:root{--background:#142c49;--navigation:#0c1e34;--gold:#c9b17c}*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--gold);font-family:Georgia,serif}nav{display:flex;justify-content:center;align-items:center;gap:16px;background:var(--navigation);border-bottom:1px solid var(--gold);padding:12px}a{color:var(--gold);text-decoration:none;padding:10px}main{max-width:900px;margin:auto;padding:40px 15px;text-align:center}h1{font-size:clamp(32px,5vw,48px);font-weight:normal}h2{font-weight:normal}button,input{font:inherit;color:var(--gold);background:var(--navigation);border:1px solid var(--gold);padding:12px}button{cursor:pointer}button:hover{background:#203d5e}button:disabled{opacity:.4;cursor:not-allowed}input:not([type=checkbox]){width:100%;margin-bottom:12px}input::placeholder{color:#a99a7b}form{max-width:400px;margin:20px auto;padding:20px;border:1px solid var(--gold);background:var(--navigation)}.buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px 0}table{width:100%;border-collapse:collapse;background:var(--navigation);border:1px solid var(--gold)}th,td{padding:12px 6px;border-bottom:1px solid #675e4b;overflow-wrap:anywhere}th{font-weight:normal}td button{padding:7px}#message{min-height:24px;overflow-wrap:anywhere}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav><a href="index.html">Home</a><button id="loginToggle">DM Login</button><button id="logout" hidden>DM Logout</button></nav>
+<main>
+<h1>Combat</h1>
+<form id="login" hidden><h2>DM Login</h2><input id="email" type="email" placeholder="Email" autocomplete="username" required><input id="password" type="password" placeholder="Password" autocomplete="current-password" required><button>Login</button></form>
+<p id="status">Connecting...</p>
+<div id="controls" class="buttons" hidden><button id="start">Start Listening</button><button id="stop">Stop Listening</button><button id="clear">Clear Initiative</button></div>
+<button id="submitToggle" disabled>Submit Initiative</button>
+<form id="submission" hidden><h2>Submit Initiative</h2><input id="name" placeholder="Name" maxlength="100" required><input id="roll" type="text" inputmode="numeric" pattern="[+-]?[0-9]+" placeholder="Initiative" required><label id="hideOption" hidden><input id="hideName" type="checkbox" checked> Hide name from players</label><div class="buttons"><button id="submitButton">Submit</button><button id="cancel" type="button">Cancel</button></div></form>
+<p id="message" role="status"></p>
+<h2>Initiative Order</h2><table><thead><tr><th>Order</th><th>Name</th><th>Initiative</th><th id="visibility" hidden>Visibility</th></tr></thead><tbody id="list"></tbody></table>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {getFirestore,collection,doc,getDocs,setDoc,onSnapshot,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+const app=initializeApp({apiKey:'AIzaSyC53NFEo-0GzPeNOXBgdEKD845RiEv6OX0',authDomain:'theroscampaign-7abef.firebaseapp.com',projectId:'theroscampaign-7abef',storageBucket:'theroscampaign-7abef.firebasestorage.app',messagingSenderId:'700489147357',appId:'1:700489147357:web:a41f60555c71eaa2704c34'});
+const db=getFirestore(app),auth=getAuth(app),DM_UID='PgOfKZaDjsYkIkSrccQqqKebCQf1';
+const settings=doc(db,'combat','settings'),pub=collection(db,'initiative'),priv=collection(db,'privateInitiative');
+const $=id=>document.getElementById(id);
+let dm=false,listening=false,loaded=false,busy=false,entries=[],names=new Map(),unsubscribe;
+function message(s){$('message').textContent=s}function error(e){console.error(e);message('Error: '+e.message)}
+function controls(){ $('controls').hidden=!dm;$('visibility').hidden=!dm;$('hideOption').hidden=!dm;$('hideName').disabled=!dm;$('loginToggle').hidden=dm;$('logout').hidden=!dm;$('submitToggle').disabled=!loaded||busy||(!dm&&!listening);$('start').disabled=!loaded||busy||listening;$('stop').disabled=!loaded||busy||!listening;$('clear').disabled=!loaded||busy;$('submitButton').disabled=busy;if(!dm&&!listening)$('submission').hidden=true;$('status').textContent=!loaded?'Connecting...':listening?'Listening for initiative...':'Initiative submissions closed';$('status').style.color=listening?'#9ac69a':'#cf9b91';}
+async function action(fn){if(busy)return;busy=true;controls();try{await fn()}catch(e){error(e)}finally{busy=false;controls()}}
+$('loginToggle').onclick=()=>{$('login').hidden=!$('login').hidden};
+$('login').onsubmit=async e=>{e.preventDefault();try{await setPersistence(auth,browserSessionPersistence);const result=await signInWithEmailAndPassword(auth,$('email').value,$('password').value);$('password').value='';if(result.user.uid!==DM_UID){await signOut(auth);message('DM access denied.')}else{$('login').hidden=true;message('Logged in as DM.')}}catch(e){error(e)}};
+$('logout').onclick=async()=>{try{await signOut(auth);$('submission').hidden=true;$('name').value='';$('roll').value='';message('Logged out.')}catch(e){error(e)}};
+onAuthStateChanged(auth,user=>{if(unsubscribe){unsubscribe();unsubscribe=null}names.clear();dm=user?.uid===DM_UID;$('submission').hidden=true;$('name').value='';$('roll').value='';if(dm){$('login').hidden=true;unsubscribe=onSnapshot(priv,s=>{if(!dm)return;names=new Map(s.docs.map(d=>[d.id,d.data().name]));render()},error)}controls();render()});
+onSnapshot(settings,s=>{loaded=true;listening=s.exists()&&s.data().listening===true;controls()},error);
+onSnapshot(pub,s=>{entries=s.docs.map(d=>({...d.data(),id:d.id}));render()},error);
+$('start').onclick=()=>action(async()=>{if(dm)await setDoc(settings,{listening:true},{merge:true})});
+$('stop').onclick=()=>action(async()=>{if(dm)await setDoc(settings,{listening:false},{merge:true})});
+$('submitToggle').onclick=()=>{if(!dm&&!listening)return;$('submission').hidden=!$('submission').hidden;$('hideName').checked=dm;if(!$('submission').hidden)$('name').focus()};
+$('cancel').onclick=()=>{$('submission').hidden=true};
+$('submission').onsubmit=e=>{e.preventDefault();action(async()=>{if(!dm&&!listening)return;const name=$('name').value.trim(),raw=$('roll').value,initiative=Number(raw);if(!name||name.length>100||!/^[+-]?\d+$/.test(raw)||!Number.isSafeInteger(initiative)){message('Enter a valid name and initiative.');return}const hidden=auth.currentUser?.uid===DM_UID&&dm&&$('hideName').checked,ref=doc(pub),batch=writeBatch(db);batch.set(ref,{name:hidden?'Unknown Combatant':name,initiative,hidden,createdAt:serverTimestamp()});if(dm)batch.set(doc(priv,ref.id),{name});await batch.commit();$('name').value='';$('roll').value='';$('submission').hidden=true;message('Initiative submitted.')})};
+function render(){const tbody=$('list');tbody.replaceChildren();const sorted=[...entries].sort((a,b)=>b.initiative-a.initiative||(a.createdAt?.toMillis()??0)-(b.createdAt?.toMillis()??0)||a.id.localeCompare(b.id));if(!sorted.length){const c=tbody.insertRow().insertCell();c.colSpan=dm?4:3;c.textContent='No initiative submitted.';return}sorted.forEach((e,i)=>{const r=tbody.insertRow();r.insertCell().textContent=i+1;const c=r.insertCell();c.textContent=e.hidden?(dm?names.get(e.id)||'Unknown Combatant':'Unknown Combatant'):e.name;r.insertCell().textContent=e.initiative;if(dm){const b=document.createElement('button');b.textContent=e.hidden?'Reveal':'Hide';b.onclick=()=>action(async()=>{if(!dm)return;const name=names.get(e.id)||(!e.hidden?e.name:null);if(!name){message('Combatant name is not available yet.');return}const batch=writeBatch(db);batch.set(doc(priv,e.id),{name});batch.update(doc(pub,e.id),{hidden:!e.hidden,name:e.hidden?name:'Unknown Combatant'});await batch.commit()});r.insertCell().append(b)}})}
+$('clear').onclick=()=>{if(!dm||busy||!confirm('Clear the entire initiative order?'))return;action(async()=>{await setDoc(settings,{listening:false},{merge:true});const docs=[...(await getDocs(pub)).docs,...(await getDocs(priv)).docs];for(let i=0;i<docs.length;i+=400){const batch=writeBatch(db);docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit()}message('Initiative cleared.')})};
+controls();render();
+</script>
+</body>
+</html>
