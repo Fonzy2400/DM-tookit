@@ -79,3 +79,6 @@ Last updated: 2026-12-04. Planned features are unchecked. See DEVELOPMENT.md for
 
 ### Saving throw implementation (2026-12-04)
 Committed initial end-to-end saving throws: two-column DM request panel, private DC, targeted owned-player roll popup, resubmissions, DM roll edits and outcome overrides, lock/reopen/clear, TV Saved/Failed groups. Existing firestore.rules.txt unchanged. DM browser resolves submissions; live browser and permissions testing pending. Initiative removal and conditional submission button also committed. Clearing initiative clears active saves. Public totals and outcomes may permit DC inference.
+
+
+- NPC initiative now supports DM-only HP in privateInitiative and public friendly/unfriendly name colors; reveal/hide preserves private HP. Live verification pending. Active turn rotation reconciles late arrivals; DM saves use Pass/Fail.
