@@ -1,0 +1,93 @@
+# Theros Campaign — Development Guide
+
+Last updated: 2026-12-04
+
+## Purpose and working relationship
+
+This is a personal D&D Theros campaign companion for eight players and one DM. The primary goal is to streamline in-person combat, not replace the tabletop with a virtual tabletop. Physical dice, miniatures and manual battle maps remain in use. Reduce time spent collecting rolls, looking up abilities and tracking resources.
+
+- The DM is the designer and project lead; the AI assistant is the programmer.
+- Implement only requested and approved features. Discuss alternatives and technical constraints without silently changing the design or scope.
+- Brainstorming and interactive chat prototypes are not implemented features.
+- Prefer complete replacement files over instructions to patch individual lines. Explain which files to upload and whether Firebase rules must change.
+- Keep hosting and infrastructure free where practical; flag costs before introducing them.
+
+## Reacquainting yourself with the project
+
+Repository: https://github.com/fonzy2400/theroscampaign
+
+Live site: https://fonzy2400.github.io/theroscampaign/
+
+Combat: https://fonzy2400.github.io/theroscampaign/combat.html
+
+At the start of a new development session, read this guide, TODO.md, and the current repository source. Verify the actual implementation before changing anything. Ask for current files or rules if access is unavailable. Do not assume that a local file, a chat prototype, or a proposed feature is deployed. Update documentation as approved changes are completed.
+
+## Current baseline
+
+The initiative tracker was reported working on the live site and on a phone. The homepage-to-combat navigation was reported broken, probably because an older index.html was uploaded; verify and repair it. Full multiplayer regression testing is still needed.
+
+The latest available local combat.html uses plain HTML, CSS and JavaScript, with Firebase JavaScript SDK 10.12.5 loaded as browser modules. GitHub Pages serves static files; Firebase Authentication and Cloud Firestore provide shared state. No build system or custom server is currently required.
+
+Known files: index.html, combat.html, theros-cover.png, TODO.md and this guide. Confirm actual repository contents before editing.
+
+Implemented in the available combat source:
+- DM email/password login and logout, with session-based authentication persistence.
+- DM Start Listening, Stop Listening and Clear Initiative controls.
+- Players submit custom names and integer initiative totals without accounts while listening is enabled. DM can submit even when closed.
+- Real-time shared initiative sorted descending, with submission timestamp and document ID as tie-breakers.
+- DM-only hide/reveal controls. Hidden names display as Unknown Combatant publicly; DM can see actual names. No italics for hidden entries.
+- Plain text initiative input with numeric keyboard hint, not a spinner.
+- Clearing initiative closes submissions and deletes public and private initiative entries.
+
+No saving throw tracker, character resource integration, turn progression, monster cards or separate player/DM/public interfaces has been implemented in the available baseline.
+
+## Firebase and security
+
+Project ID: `theroscampaign-7abef`. Current authorized hosting domain: `fonzy2400.github.io` (reported configured). Read the existing source for client configuration and DM UID; never publish passwords, service-account credentials or private campaign information.
+
+Current Firestore paths in combat.html:
+
+| Path | Purpose |
+| --- | --- |
+| `combat/settings` | Shared `listening` boolean |
+| `initiative/{entryId}` | Public name or placeholder, integer initiative, hidden flag, server creation timestamp |
+| `privateInitiative/{entryId}` | Actual name for DM access |
+
+The previously published rules were designed to allow public reads of settings and initiative, DM-only settings changes and initiative updates/deletes, validated public initiative creation only while listening, and DM-only private initiative access. The live rules have not been independently verified. Check them before extending the schema.
+
+Security must be enforced by Firestore rules, not just hidden UI controls. Never store concealed names, monster HP or private DM notes in publicly readable documents. Future player-specific writes require a secure way to associate a player with a character; the identity method is not yet chosen. Public custom-name initiative submissions do not establish character ownership. Keep DM override authority. Validate writes and use atomic operations where shared turn/resource updates require them.
+
+## Approved design direction (future work)
+
+Three synchronized views of one encounter:
+- Public display: computer connected to TV, showing shared initiative, active turn, round, saving throw tracker and player health; no private monster health or concealed information.
+- DM phone: private encounter controls, saving throw requests, damage assignment, character resource overview and monster cards. Show the active monster's stored stat block, attacks, abilities and private HP. Reuse stat blocks while tracking individual monsters separately.
+- Player phone: character-specific combat assistant. On their turn show available actions, bonus actions, reactions, spells, attacks and resources. Off-turn show “It's someone else's turn, try preparing yours while you wait.” Keep ability descriptions and appropriate reactions accessible. End Turn advances and highlights the next combatant.
+
+The saves tracker is the next functional priority after fixing navigation. Collect physical dice totals from players, display pending/submitted results and support DM-selected save type and DC. Exact targeting, visibility and submission controls should be agreed before implementation.
+
+Character data should support stored resources (spell slots, inspiration dice and other character-specific resources), health and abilities. Track action economy across turns with appropriate reset timing, including reactions at the start of the creature's turn under ordinary rules. Prefer DM-overridable tracking to exhaustive automatic rules enforcement. Exact automation behavior remains to be agreed.
+
+Use 2024 rules. Investigate openly licensed SRD 5.2.x structured data as a local rules library rather than relying on live image scraping. Verify edition, license and attribution before importing. Non-SRD Theros, expansion and homebrew material needs separate appropriate handling. No external rules API or dataset has been selected or integrated.
+
+## Visual design and replaceable assets
+
+Keep visual presentation independent of combat logic. All visual assets must be easy to replace later. Use stable, descriptive asset paths, separate image files, reusable CSS classes and centralized theme variables. Do not embed artwork in gameplay logic. Keep text and controls accessible on phones; tooltips must support tap as well as desktop hover.
+
+Existing visual direction: Georgia serif, midnight blue `#142c49`, darker navigation `#0c1e34`, muted gold `#c9b17c`. Preserve the existing design unless the project lead requests changes. Homepage character menu: Aristos, Celery, Cucumber, Ecosynth, Gerry WithaGee, Lrac, Shr'k, Vida. Recaps and Piety are placeholders.
+
+Proposed future organization (not yet implemented): `assets/` with backgrounds, characters, monsters, icons, borders and fonts; `css/theme.css` and `css/layout.css`; `js/combat.js` and `js/firebase.js`. Keep the current file paths working during any approved migration. The exact folder layout is a proposal, not a mandate.
+
+## Development and deployment workflow
+
+1. Inspect the current repository and confirm the requested change.
+2. Preserve existing functionality and visual design unless changes are requested.
+3. Provide complete changed files and any required Firebase rules changes. Do not publish without the project lead's authorization.
+4. For local editing on Windows, save HTML with the correct extension and UTF-8 (Notepad: All files). Refresh Brave after saving. If browser module restrictions prevent file-based testing, use an appropriate local HTTP server or the deployed site.
+5. Upload/commit changed files to GitHub and wait for Pages deployment. Local edits do not automatically update the live site.
+6. Test desktop and phone, DM and logged-out player sessions separately. Verify submissions, synchronization, visibility, permissions, and navigation. Use a separate browser/private window for player testing.
+7. Update TODO.md and this guide when functionality is verified. Report what was tested, what was not, and any blockers.
+
+## Deferred scope
+
+Interactive battle maps and turn-based token movement are deferred. Continue using physical maps. Do not implement additional campaign features without approval.
