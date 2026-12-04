@@ -40,7 +40,8 @@ service cloud.firestore {
       allow update: if isDM() || (
         ownsCreature(entryId) &&
         'hp' in resource.data &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hp']) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hp','deathCount']) &&
+        (!('deathCount' in request.resource.data) || (request.resource.data.deathCount is int && request.resource.data.deathCount >= 0 && request.resource.data.deathCount <= 1000 && (request.resource.data.hp == 0 || request.resource.data.deathCount == 0))) &&
         validHP(request.resource.data.hp)
       );
       allow delete: if isDM();
@@ -76,6 +77,10 @@ service cloud.firestore {
         request.resource.data.updatedAt == request.time
       );
       allow delete: if isDM();
+    }
+    match /deathSaveState/{creatureId} {
+      allow read: if isDM() || ownsCreature(creatureId);
+      allow write: if isDM();
     }
     match /savingThrowsPrivate/{documentId} {
       allow read, write: if isDM();
