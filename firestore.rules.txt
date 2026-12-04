@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isDM() {
+      return request.auth != null && request.auth.uid == "PgOfKZaDjsYkIkSrccQqqKebCQf1";
+    }
+    function isListening() {
+      return get(/databases/$(database)/documents/combat/settings).data.listening == true;
+    }
+    function validHP(hp) {
+      return hp is int && hp >= 0 && hp <= 1000000;
+    }
+    function ownsCreature(creatureId) {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/playerOwnership/$(creatureId)).data.uid == request.auth.uid;
+    }
+    match /combat/settings {
+      allow read: if true;
+      allow write: if isDM();
+    }
+    match /initiative/{entryId} {
+      allow read: if true;
+      allow create: if isDM() || (
+        isListening() &&
+        request.resource.data.keys().hasAll(['name','initiative','hidden','createdAt']) &&
+        request.resource.data.keys().hasOnly(['name','initiative','hidden','createdAt','hp']) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 &&
+        request.resource.data.name.size() <= 100 &&
+        request.resource.data.initiative is int &&
+        request.resource.data.hidden == false &&
+        request.resource.data.createdAt == request.time &&
+        (!('hp' in request.resource.data) || (
+          request.auth != null &&
+          validHP(request.resource.data.hp) &&
+          !exists(/databases/$(database)/documents/playerOwnership/$(entryId)) &&
+          getAfter(/databases/$(database)/documents/playerOwnership/$(entryId)).data.uid == request.auth.uid
+        ))
+      );
+      allow update: if isDM() || (
+        ownsCreature(entryId) &&
+        'hp' in resource.data &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hp']) &&
+        validHP(request.resource.data.hp)
+      );
+      allow delete: if isDM();
+    }
+    match /privateInitiative/{entryId} {
+      allow read, write: if isDM();
+    }
+    match /playerOwnership/{creatureId} {
+      allow read: if isDM() || (
+        request.auth != null && resource.data.uid == request.auth.uid
+      );
+      allow create: if isDM() || (
+        request.auth != null && isListening() &&
+        request.resource.data.keys().hasOnly(['uid']) &&
+        request.resource.data.uid == request.auth.uid &&
+        !exists(/databases/$(database)/documents/initiative/$(creatureId)) &&
+        validHP(getAfter(/databases/$(database)/documents/initiative/$(creatureId)).data.hp) &&
+        getAfter(/databases/$(database)/documents/initiative/$(creatureId)).data.createdAt == request.time
+      );
+      allow update, delete: if isDM();
+    }
+    match /playerRegistration/{uid} {
+      allow read: if isDM() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if isDM() || (
+        request.auth != null && request.auth.uid == uid && isListening() &&
+        request.resource.data.keys().hasAll(['creatureId','updatedAt']) &&
+        request.resource.data.keys().hasOnly(['creatureId','updatedAt']) &&
+        request.resource.data.creatureId is string &&
+        request.resource.data.creatureId.size() > 0 &&
+        request.resource.data.creatureId.size() <= 150 &&
+        exists(/databases/$(database)/documents/initiative/$(request.resource.data.creatureId)) &&
+        ownsCreature(request.resource.data.creatureId) &&
+        request.resource.data.updatedAt == request.time
+      );
+      allow delete: if isDM();
+    }
+    match /savingThrowsPrivate/{documentId} {
+      allow read, write: if isDM();
+    }
+    match /savingThrowsPublic/{documentId} {
+      allow read: if true;
+      allow write: if isDM();
+    }
+    function validSavingThrowSubmission(saveId, creatureId) {
+      let current = get(/databases/$(database)/documents/savingThrowsPublic/current).data;
+      let submission = request.resource.data;
+      return current.active == true &&
+        current.acceptingRolls == true &&
+        current.requestId == saveId &&
+        creatureId in current.targets &&
+        ownsCreature(creatureId) &&
+        exists(/databases/$(database)/documents/initiative/$(creatureId)) &&
+        submission.keys().hasAll(['requestId','creatureId','roll']) &&
+        submission.keys().hasOnly(['requestId','creatureId','roll']) &&
+        submission.requestId == saveId &&
+        submission.creatureId == creatureId &&
+        submission.roll is int;
+    }
+    match /savingThrowSubmissions/{saveId}/rolls/{creatureId} {
+      allow read: if isDM() || ownsCreature(creatureId);
+      allow create, update: if isDM() || validSavingThrowSubmission(saveId, creatureId);
+      allow delete: if isDM();
+    }
+  }
+}
