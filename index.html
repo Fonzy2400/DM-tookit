@@ -1,8 +1,176 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Theros Campaign</title>
+
+    <style>
+        /* Page colors */
+        :root {
+            --background: #142c49;
+            --navigation: #0c1e34;
+            --gold: #c9b17c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--background);
+            color: var(--gold);
+            font-family: Georgia, serif;
+        }
+
+        /* Navigation bar */
+        nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            background-color: var(--navigation);
+            border-bottom: 1px solid var(--gold);
+        }
+
+        /* Dropdown menus */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown summary {
+            padding: 18px 24px;
+            cursor: pointer;
+            font-size: 16px;
+            list-style: none;
+        }
+
+        .dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .dropdown summary::after {
+            content: " ▾";
+        }
+
+        .dropdown summary:hover {
+            background-color: var(--background);
+        }
+
+        .dropdown-content {
+            position: absolute;
+            background-color: var(--navigation);
+            min-width: 180px;
+            border: 1px solid var(--gold);
+            z-index: 10;
+        }
+
+        .dropdown-content span {
+            display: block;
+            padding: 12px 16px;
+        }
+
+        .dropdown-content span:hover {
+            background-color: var(--background);
+        }
+
+        /* Homepage */
+        main {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: normal;
+            margin: 0 0 30px;
+        }
+
+        .cover-art {
+            width: 350px;
+            max-width: 90%;
+            height: auto;
+        }
+    </style>
+</head>
+
 <body>
-    hello world
+
+    <nav>
+
+        <details class="dropdown">
+            <summary>Menu 1</summary>
+            <div class="dropdown-content">
+                <span>Placeholder 1</span>
+                <span>Placeholder 2</span>
+                <span>Placeholder 3</span>
+            </div>
+        </details>
+
+        <details class="dropdown">
+            <summary>Menu 2</summary>
+            <div class="dropdown-content">
+                <span>Placeholder 1</span>
+                <span>Placeholder 2</span>
+                <span>Placeholder 3</span>
+            </div>
+        </details>
+
+        <details class="dropdown">
+            <summary>Menu 3</summary>
+            <div class="dropdown-content">
+                <span>Placeholder 1</span>
+                <span>Placeholder 2</span>
+                <span>Placeholder 3</span>
+            </div>
+        </details>
+
+        <details class="dropdown">
+            <summary>Menu 4</summary>
+            <div class="dropdown-content">
+                <span>Placeholder 1</span>
+                <span>Placeholder 2</span>
+                <span>Placeholder 3</span>
+            </div>
+        </details>
+
+    </nav>
+
+    <main>
+        <h1>Theros Campaign</h1>
+
+        <img
+            class="cover-art"
+            src="theros-cover.jpg"
+            alt="Mythic Odysseys of Theros alternate cover"
+        >
+    </main>
+
+    <script>
+        // Close other menus when opening a menu.
+        const menus = document.querySelectorAll(".dropdown");
+
+        menus.forEach(menu => {
+            menu.addEventListener("toggle", () => {
+                if (menu.open) {
+                    menus.forEach(other => {
+                        if (other !== menu) {
+                            other.open = false;
+                        }
+                    });
+                }
+            });
+        });
+
+        // Close menus when clicking elsewhere.
+        document.addEventListener("click", event => {
+            if (!event.target.closest(".dropdown")) {
+                menus.forEach(menu => menu.open = false);
+            }
+        });
+    </script>
+
 </body>
 </html>
-
