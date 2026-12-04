@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TV Display | Theros Campaign</title>
+<style>
+:root{--background:#142c49;--navigation:#0c1e34;--gold:#c9b17c}*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--gold);font-family:Georgia,serif}header{display:flex;align-items:center;justify-content:space-between;padding:16px 4vw;background:var(--navigation);border-bottom:1px solid var(--gold)}h1{font-weight:normal;font-size:clamp(24px,3vw,44px);margin:0}button{font:inherit;color:var(--gold);background:var(--navigation);border:1px solid var(--gold);padding:12px;cursor:pointer}main{max-width:1500px;margin:auto;padding:2vw 4vw}table{width:100%;border-collapse:collapse;background:var(--navigation);border:1px solid var(--gold);font-size:clamp(20px,3vw,48px);text-align:center}th,td{padding:.45em .25em;border-bottom:1px solid #675e4b;overflow-wrap:anywhere}th{font-weight:normal;font-size:.7em}td:nth-child(2),th:nth-child(2){text-align:left}.zero{color:#cf9b91;font-weight:bold}#status{text-align:center;font-size:clamp(16px,1.5vw,24px)}:fullscreen header{background:var(--background)}
+</style></head><body><header><h1>Initiative Order</h1><button id="fullscreen">Fullscreen</button></header><main><p id="status" role="status">Connecting...</p><table><thead><tr><th>Order</th><th>Name</th><th>Initiative</th><th>HP</th></tr></thead><tbody id="list"></tbody></table></main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import {getFirestore,collection,doc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+const app=initializeApp({apiKey:'AIzaSyC53NFEo-0GzPeNOXBgdEKD845RiEv6OX0',authDomain:'theroscampaign-7abef.firebaseapp.com',projectId:'theroscampaign-7abef',storageBucket:'theroscampaign-7abef.firebasestorage.app',messagingSenderId:'700489147357',appId:'1:700489147357:web:a41f60555c71eaa2704c34'});
+const db=getFirestore(app),$=id=>document.getElementById(id);
+let entries=[],manualOrder=[],settingsReady=false,entriesReady=false,listening=false;
+function compareInitiative(a,b){return b.initiative-a.initiative||(a.createdAt?.toMillis()??0)-(b.createdAt?.toMillis()??0)||a.id.localeCompare(b.id)}
+function orderedEntries(){const natural=[...entries].sort(compareInitiative),byId=new Map(natural.map(e=>[e.id,e])),sorted=[];for(const id of manualOrder){if(byId.has(id)){sorted.push(byId.get(id));byId.delete(id)}}for(const e of natural){if(!byId.has(e.id))continue;const i=sorted.findIndex(other=>compareInitiative(e,other)<0);sorted.splice(i<0?sorted.length:i,0,e)}return sorted}
+
+function render(){if(!settingsReady||!entriesReady)return;$('status').textContent=listening?'Listening for initiative…':'Initiative submissions closed';const body=$('list');body.replaceChildren();const sorted=orderedEntries();if(!sorted.length){const c=body.insertRow().insertCell();c.colSpan=4;c.textContent='No initiative submitted.';return}sorted.forEach((e,i)=>{const row=body.insertRow();row.insertCell().textContent=i+1;row.insertCell().textContent=e.hidden?'Unknown Combatant':e.name;row.insertCell().textContent=e.initiative;const hp=row.insertCell();hp.textContent=Number.isInteger(e.hp)?e.hp:'—';if(e.hp===0)hp.className='zero'})}
+function error(e){console.error(e);$('status').textContent='Unable to synchronize combat data.'}
+onSnapshot(doc(db,'combat','settings'),s=>{settingsReady=true;listening=s.data()?.listening===true;manualOrder=Array.isArray(s.data()?.initiativeOrder)?s.data().initiativeOrder:[];render()},error);
+onSnapshot(collection(db,'initiative'),s=>{entriesReady=true;entries=s.docs.map(d=>({...d.data(),id:d.id}));render()},error);
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('status').textContent='Fullscreen unavailable in this browser.'}};
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen'});
+</script></body></html>
