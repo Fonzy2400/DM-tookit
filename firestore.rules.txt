@@ -18,6 +18,26 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isDM();
     }
+    match /combat/turn {
+      allow read: if true;
+      allow create, delete: if isDM();
+      allow update: if isDM() || validTurnPass();
+      function validTurnPass() {
+        let old = resource.data;
+        let next = request.resource.data;
+        let wraps = old.index + 1 == old.order.size();
+        return request.auth != null &&
+          old.active == true &&
+          old.order is list &&
+          old.index is int && old.index >= 0 && old.index < old.order.size() &&
+          ownsCreature(old.order[old.index]) &&
+          exists(/databases/$(database)/documents/initiative/$(old.order[old.index])) &&
+          next.diff(old).affectedKeys().hasOnly(['index','round','revision']) &&
+          next.index == (wraps ? 0 : old.index + 1) &&
+          next.round == old.round + (wraps ? 1 : 0) &&
+          next.revision == old.revision + 1;
+      }
+    }
     match /initiative/{entryId} {
       allow read: if true;
       allow create: if isDM() || (
