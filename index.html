@@ -8,7 +8,6 @@
     <title>Theros Campaign</title>
 
     <style>
-        /* Page colors */
         :root {
             --background: #142c49;
             --navigation: #0c1e34;
@@ -76,6 +75,19 @@
             background-color: var(--background);
         }
 
+        /* Direct navigation buttons */
+        .nav-button {
+            display: block;
+            padding: 18px 24px;
+            color: var(--gold);
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .nav-button:hover {
+            background-color: var(--background);
+        }
+
         /* Homepage */
         main {
             text-align: center;
@@ -100,8 +112,29 @@
 
     <nav>
 
+        <!-- Characters -->
         <details class="dropdown">
-            <summary>Menu 1</summary>
+            <summary>Characters</summary>
+            <div class="dropdown-content">
+                <span>Aristos</span>
+                <span>Celery</span>
+                <span>Cucumber</span>
+                <span>Ecosynth</span>
+                <span>Gerry WithaGee</span>
+                <span>Lrac</span>
+                <span>Shr'k</span>
+                <span>Vida</span>
+            </div>
+        </details>
+
+        <!-- Combat -->
+        <a class="nav-button" href="combat.html">
+            Combat
+        </a>
+
+        <!-- Recaps -->
+        <details class="dropdown">
+            <summary>Recaps</summary>
             <div class="dropdown-content">
                 <span>Placeholder 1</span>
                 <span>Placeholder 2</span>
@@ -109,26 +142,9 @@
             </div>
         </details>
 
+        <!-- Piety -->
         <details class="dropdown">
-            <summary>Menu 2</summary>
-            <div class="dropdown-content">
-                <span>Placeholder 1</span>
-                <span>Placeholder 2</span>
-                <span>Placeholder 3</span>
-            </div>
-        </details>
-
-        <details class="dropdown">
-            <summary>Menu 3</summary>
-            <div class="dropdown-content">
-                <span>Placeholder 1</span>
-                <span>Placeholder 2</span>
-                <span>Placeholder 3</span>
-            </div>
-        </details>
-
-        <details class="dropdown">
-            <summary>Menu 4</summary>
+            <summary>Piety</summary>
             <div class="dropdown-content">
                 <span>Placeholder 1</span>
                 <span>Placeholder 2</span>
@@ -143,7 +159,7 @@
 
         <img
             class="cover-art"
-            src="theros-cover.jpg"
+            src="theros-cover.png"
             alt="Mythic Odysseys of Theros alternate cover"
         >
     </main>
