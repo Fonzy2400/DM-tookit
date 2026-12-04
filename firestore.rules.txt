@@ -69,11 +69,21 @@ service cloud.firestore {
     match /privateInitiative/{entryId} {
       allow read, write: if isDM();
     }
+    function validClaim(creatureId) {
+      let entry = get(/databases/$(database)/documents/initiative/$(creatureId)).data;
+      return request.auth != null &&
+        entry.disposition == 'party' &&
+        validHP(entry.hp) &&
+        request.resource.data.keys().hasOnly(['uid']) &&
+        request.resource.data.uid == request.auth.uid &&
+        !exists(/databases/$(database)/documents/playerRegistration/$(request.auth.uid)) &&
+        getAfter(/databases/$(database)/documents/playerRegistration/$(request.auth.uid)).data.creatureId == creatureId;
+    }
     match /playerOwnership/{creatureId} {
       allow read: if isDM() || (
         request.auth != null && resource.data.uid == request.auth.uid
       );
-      allow create: if isDM() || (
+      allow create: if isDM() || validClaim(creatureId) || (
         request.auth != null && isListening() &&
         request.resource.data.keys().hasOnly(['uid']) &&
         request.resource.data.uid == request.auth.uid &&
@@ -86,14 +96,14 @@ service cloud.firestore {
     match /playerRegistration/{uid} {
       allow read: if isDM() || (request.auth != null && request.auth.uid == uid);
       allow create, update: if isDM() || (
-        request.auth != null && request.auth.uid == uid && isListening() &&
+        request.auth != null && request.auth.uid == uid && (isListening() || (!exists(/databases/$(database)/documents/playerRegistration/$(uid)) && get(/databases/$(database)/documents/initiative/$(request.resource.data.creatureId)).data.disposition == 'party')) &&
         request.resource.data.keys().hasAll(['creatureId','updatedAt']) &&
         request.resource.data.keys().hasOnly(['creatureId','updatedAt']) &&
         request.resource.data.creatureId is string &&
         request.resource.data.creatureId.size() > 0 &&
         request.resource.data.creatureId.size() <= 150 &&
         exists(/databases/$(database)/documents/initiative/$(request.resource.data.creatureId)) &&
-        ownsCreature(request.resource.data.creatureId) &&
+        getAfter(/databases/$(database)/documents/playerOwnership/$(request.resource.data.creatureId)).data.uid == uid &&
         request.resource.data.updatedAt == request.time
       );
       allow delete: if isDM();
