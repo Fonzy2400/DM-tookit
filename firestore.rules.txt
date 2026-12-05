@@ -57,7 +57,7 @@ service cloud.firestore {
           getAfter(/databases/$(database)/documents/playerOwnership/$(entryId)).data.uid == request.auth.uid
         ))
       );
-      allow update: if isDM() || (
+      allow update: if isDM() || (request.auth != null && resource.data.disposition == 'party' && resource.data.claimable == true && request.resource.data.claimable == false && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimable']) && !exists(/databases/$(database)/documents/playerOwnership/$(entryId)) && getAfter(/databases/$(database)/documents/playerOwnership/$(entryId)).data.uid == request.auth.uid) || (
         ownsCreature(entryId) &&
         'hp' in resource.data &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hp','deathCount']) &&
@@ -76,8 +76,8 @@ service cloud.firestore {
         validHP(entry.hp) &&
         request.resource.data.keys().hasOnly(['uid']) &&
         request.resource.data.uid == request.auth.uid &&
-        !exists(/databases/$(database)/documents/playerRegistration/$(request.auth.uid)) &&
-        getAfter(/databases/$(database)/documents/playerRegistration/$(request.auth.uid)).data.creatureId == creatureId;
+        entry.claimable == true &&
+        getAfter(/databases/$(database)/documents/initiative/$(creatureId)).data.claimable == false;
     }
     match /playerOwnership/{creatureId} {
       allow read: if isDM() || (
