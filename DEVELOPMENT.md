@@ -106,3 +106,7 @@ Committed initial end-to-end saving throws: two-column DM request panel, private
 
 ### Vida character prototype
 Vida is the first reusable character-sheet prototype. vida.html stores structured character data and renders a read-only responsive sheet. Homepage links preserve the span-based combat roster. Character pages are intended as self-contained sheets and sources of combat actions, reactions, traits and tap-accessible verified rules text. Initial feature summaries are not RAW; spell descriptions and combat integration remain pending. No Firebase changes.
+
+
+### Shared character combat library
+characters.js is the shared read-only source for Vida's character sheet and combat abilities. Character roster names key the library. Spells, active features and attacks are categorized by action type; combat renders owned characters for players and participating party characters for DM. Expanded descriptions survive unrelated initiative updates. Descriptions are provisional summaries, not verified RAW. No Firebase changes.
