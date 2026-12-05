@@ -102,3 +102,7 @@ Committed initial end-to-end saving throws: two-column DM request panel, private
 
 
 - NPC initiative now supports DM-only HP in privateInitiative and public friendly/unfriendly name colors; reveal/hide preserves private HP. Live verification pending. Active turn rotation reconciles late arrivals; DM saves use Pass/Fail.
+
+
+### Vida character prototype
+Vida is the first reusable character-sheet prototype. vida.html stores structured character data and renders a read-only responsive sheet. Homepage links preserve the span-based combat roster. Character pages are intended as self-contained sheets and sources of combat actions, reactions, traits and tap-accessible verified rules text. Initial feature summaries are not RAW; spell descriptions and combat integration remain pending. No Firebase changes.
