@@ -296,4 +296,5 @@ window.TherosCharacters = {
     ]
   }
 };
-window.TherosCombatAbilities = function(character){return [...character.spells.map(([name,level,type,range,description])=>({name,type,description:(level?'Level '+level:'Cantrip')+' · '+range+'. '+description})),...character.features.map(([name,type,description])=>({name,type,description})),...(character.attacks||[]).map(([name,type,description])=>({name,type,description}))].filter(a=>['Action','Bonus action','Reaction'].includes(a.type));};
+window.TherosCharacters.Vida.features.push(["Convert Spell Slot","Other combat ability","Expend a spell slot to regain sorcery points equal to its level. No action required."]);
+window.TherosCombatAbilities = function(character){return [...character.spells.map(([name,level,type,range,description])=>({name,type,description:(level?'Level '+level:'Cantrip')+' · '+range+'. '+description})),...character.features.map(([name,type,description])=>({name,type,description})),...(character.attacks||[]).map(([name,type,description])=>({name,type,description}))].filter(a=>['Action','Bonus action','Reaction','Metamagic','Other combat ability'].includes(a.type));};
