@@ -89,3 +89,10 @@ Committed initial end-to-end saving throws: two-column DM request panel, private
 - [ ] Review layout and confirm uncertain character data.
 - [ ] Verify rules sources and populate descriptions.
 - [ ] Reuse character data in combat interface.
+
+
+### Shared character combat library
+- [x] Shared character data and initial action/bonus action/reaction lists beneath initiative committed.
+- [ ] Verify live character matching, mobile layout and dropdown behavior.
+- [ ] Verify exact rules descriptions, weapon proficiencies and Spellfire Flare.
+- [ ] Add remaining characters and agree resource tracking.
