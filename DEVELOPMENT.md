@@ -1,5 +1,9 @@
 # Theros Campaign — Development Guide
 
+## Fundamental design principle
+
+The purpose of this website and features is to streamline the acquisition and delivery of information between players and DM. If a feature supplies a player or DM with information they already had, it's a bad feature.
+
 Last updated: 2026-12-04
 
 ## Purpose and working relationship
