@@ -1,0 +1,234 @@
+MISSING STAT BLOCKS — current catalogue
+Imported SRD records: 330
+Remaining: 224
+Catalogue completeness and parser accuracy still require review.
+
+2024
+Aarakocra Aeromancer
+Aarakocra Skirmisher
+Aberrant Cultist
+Abominable Yeti
+Animal Lord
+Animated Broom
+Arcanaloth
+Arch-hag
+Archpriest
+Azer Pyromancer
+Bandit Crime Lord
+Bandit Deceiver
+Banshee
+Barlgura
+Beholder
+Beholder Zombie
+Berserker Commander
+Blob of Annihilation
+Blue Slaad
+Bone Naga
+Brazen Gorgon
+Bulette Pup
+Bullywug Bog Sage
+Bullywug Warrior
+Cambion
+Carrion Crawler
+Centaur Warden
+Chasme
+Cockatrice Regent
+Colossus
+Crawling Claw
+Cultist Hierophant
+Cyclops Oracle
+Cyclops Sentry
+Dao
+Death Cultist
+Death Knight
+Death Knight Aspirant
+Death Slaad
+Death Tyrant
+Demilich
+Dire Worg
+Displacer Beast
+Dracolich
+Elemental Cataclysm
+Elemental Cultist
+Empyrean
+Empyrean Iota
+Faerie Dragon Adult
+Faerie Dragon Youth
+Fiend Cultist
+Flameskull
+Flaming Skeleton
+Flumph
+Fomorian
+Galeb Duhr
+Gas Spore Fungus
+Ghast Gravecaller
+Giant Axe Beak
+Giant Squid
+Githyanki Dracomancer
+Githyanki Knight
+Githyanki Warrior
+Githzerai Monk
+Githzerai Psion
+Githzerai Zerth
+Gnoll Demoniac
+Gnoll Fang of Yeenoghu
+Gnoll Pack Lord
+Goblin Hexer
+Goristro
+Graveyard Revenant
+Gray Slaad
+Green Slaad
+Grell
+Grick Ancient
+Gulthias Blight
+Haunting Revenant
+Helmed Horror
+Hobgoblin Warlord
+Hook Horror
+Intellect Devourer
+Jackalwere
+Juvenile Shadow Dragon
+Kenku
+Kuo-toa
+Kuo-toa Archpriest
+Kuo-toa Monitor
+Kuo-toa Whip
+Lacedon Ghoul
+Larva
+Lizardfolk
+Lizardfolk Geomancer
+Lizardfolk Sovereign
+Mage Apprentice
+Manes
+Manes Vaporspawn
+Marid
+Merfolk Wavebender
+Mezzoloth
+Mind Flayer
+Mind Flayer Arcanist
+Modron Duodrone
+Modron Monodrone
+Modron Pentadrone
+Modron Quadrone
+Modron Tridrone
+Mud Mephit
+Myconid Adult
+Myconid Sovereign
+Myconid Spore Servant
+Myconid Sprout
+Needle Blight
+Noble Prodigy
+Nothic
+Nycaloth
+Ogrillon Ogre
+Performer
+Performer Legend
+Performer Maestro
+Peryton
+Piercer
+Pirate Admiral
+Pixie
+Pixie Wonderbringer
+Poltergeist
+Primeval Owlbear
+Psychic Gray Ooze
+Quaggoth
+Quaggoth Thonot
+Questing Knight
+Red Slaad
+Revenant
+Sahuagin Baron
+Sahuagin Priest
+Salamander Fire Snake
+Salamander Inferno Master
+Satyr Revelmaster
+Scarecrow
+Scout Captain
+Shadow Demon
+Shadow Dragon
+Slaad Tadpole
+Smoke Mephit
+Spectator
+Sphinx of Secrets
+Spined Devil
+Spy Master
+Swarm of Dretches
+Swarm of Larvae
+Swarm of Lemures
+Swarm of Stirges
+Thri-kreen Marauder
+Thri-kreen Psion
+Tree Blight
+Troglodyte
+Twig Blight
+Ultroloth
+Umber Hulk
+Vampire Nightbringer
+Vampire Umbral Lord
+Vine Blight
+Violet Fungus Necrohulk
+Warrior Commander
+Water Weird
+Winged Kobold
+Yeti
+Yochlol
+Young Remorhaz
+Yuan-ti Abomination
+Yuan-ti Infiltrator
+Yuan-ti Malison (Type 1)
+Yuan-ti Malison (Type 2)
+Yuan-ti Malison (Type 3)
+
+Theros
+Abhorrent Overlord
+Akroan Hoplite
+Alseid
+Amphisbaena
+Anvilwrought Raptor
+Aphemia
+Arasta
+Archon of Falling Stars
+Ashen Rider
+Blood-Toll Harpy
+Bronze Sable
+Burnished Hart
+Colossus of Akros
+Doomwake Giant
+Eater of Hope
+Fleecemane Lion
+Flitterstep Eidolon
+Ghostblade Eidolon
+Gold-Forged Sentinel
+Hippocamp
+Hundred-Handed One
+Hythonia
+Ironscale Hydra
+Lampad
+Leonin Iconoclast
+Meletian Hoplite
+Naiad
+Nightmare Shepherd
+Nyx-Fleece Ram
+Oracle
+Oread
+Phylaskia
+Polukranos
+Returned Drifter
+Returned Kakomantis
+Returned Palamnite
+Returned Sentry
+Satyr Reveler
+Satyr Thornbearer
+Setessan Hoplite
+Theran Chimera
+Triton Master of Waves
+Triton Shorestalker
+Tromokratis
+Two-Headed Cerberus
+Typhon
+Underworld Cerberus
+Winged Bull
+Winged Lion
+Woe Strider
+
+Homebrew
