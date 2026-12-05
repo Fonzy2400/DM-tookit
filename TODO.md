@@ -82,3 +82,10 @@ Committed initial end-to-end saving throws: two-column DM request panel, private
 
 
 - NPC initiative now supports DM-only HP in privateInitiative and public friendly/unfriendly name colors; reveal/hide preserves private HP. Live verification pending. Active turn rotation reconciles late arrivals; DM saves use Pass/Fail.
+
+
+### Vida character prototype
+- [x] Commit initial Vida sheet and homepage navigation.
+- [ ] Review layout and confirm uncertain character data.
+- [ ] Verify rules sources and populate descriptions.
+- [ ] Reuse character data in combat interface.
